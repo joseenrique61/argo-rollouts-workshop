@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: blue-green-health-check
+  namespace: argo-rollouts-deployment-blue-green-ns
+spec:
+  metrics:
+    - name: api-info-check
+      interval: 10s
+      count: 3
+      failureLimit: 1
+      consecutiveErrorLimit: 2
+      successCondition: result == true
+      provider:
+        web:
+          url: http://blue-green-preview.argo-rollouts-deployment-blue-green-ns.svc.cluster.local/api/info
+          jsonPath: "{$.healthy}"
