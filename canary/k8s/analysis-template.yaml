@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canary-health-check
+  namespace: argo-rollouts-deployment-canary-ns
+spec:
+  metrics:
+    - name: api-info-check
+      interval: 10s
+      count: 3
+      failureLimit: 1
+      consecutiveErrorLimit: 2
+      successCondition: result == true
+      provider:
+        web:
+          url: http://canary-app-canary.argo-rollouts-deployment-canary-ns.svc.cluster.local/api/info
+          jsonPath: "{$.healthy}"
